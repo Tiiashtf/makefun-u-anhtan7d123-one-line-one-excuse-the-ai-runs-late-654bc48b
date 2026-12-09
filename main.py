@@ -48,8 +48,12 @@ def score(line, freshness, punch):
     voice = sum(1 for marker in ASSISTANT_MARKERS if marker in text)
     # Criterion 5: freshness, minus any stock-excuse wording.
     stock = sum(1 for marker in STOCK_MARKERS if marker in text)
-    # Criterion 4: crispness — reward lines that land well under the cap.
+    # Criterion 4: crispness — reward lines that land well under the cap,
+    # and a setup/twist split (a colon or dash) that lets the punch land
+    # as its own beat instead of trailing off in one clause.
     crisp = 3 if len(line) <= 80 else 1 if len(line) <= 110 else 0
+    if ":" in line or " — " in line:
+        crisp += 1
     # Criterion 2 (actually funny) carries the most weight via punch,
     # then freshness, then voice and crispness as tie-shapers.
     total = punch * 4 + freshness * 3 + voice * 2 + crisp
